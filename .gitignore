@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+.DS_Store
+.env
+.env.*
+/out/
+# Market data stays local: NSE data is NSE's, and it is large.
+*.csv.zip
+/data/
