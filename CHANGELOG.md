@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- README results now cover 1 September to 21 December 2026 (75 trading days, 35 more NSE bhavcopies), up from 1 September to 29 October. Same strategies, settings and code; the 0.1.0 figures still reproduce on the shorter range. Those figures were:
+
+  | Strategy | Gross P&L | Charges | Net P&L | Cycles won |
+  |---|---:|---:|---:|---:|
+  | Short straddle, held to expiry | -₹4,417 | ₹932 | -₹5,349 | 4 of 8 |
+  | Short strangle 2% out, stop at 100% of credit | ₹3,153 | ₹773 | ₹2,379 | 6 of 10 |
+  | Iron condor 2% out, 1.5% wings | -₹4,791 | ₹926 | -₹5,717 | 7 of 8 |
+
 ## 0.1.0 (2026-10-30)
 
 First release.

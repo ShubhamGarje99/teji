@@ -49,26 +49,29 @@ The demo market is synthetic (see [How it's tested](#how-its-tested)). It shows 
 teji reads NSE's free end-of-day F&O **bhavcopy**, which has every contract's settlement price, open interest, lot size and the underlying's close.
 
 ```bash
-teji fetch --from 2026-09-01 --to 2026-10-28        # cached in ~/.cache/teji
-teji run short-strangle --symbol NIFTY --from 2026-09-01 --to 2026-10-28 \
+teji fetch --from 2026-09-01 --to 2026-12-21        # cached in ~/.cache/teji
+teji run short-strangle --symbol NIFTY --from 2026-09-01 --to 2026-12-21 \
     --otm 2 --stop-loss 100 --report strangle.html
 ```
 
 `fetch` identifies itself, waits between requests, and remembers holidays so it never asks for them twice. NSE sometimes stalls automated downloads. If it does, download the "F&O - UDiFF Common Bhavcopy Final" files from [NSE's reports page](https://www.nseindia.com/all-reports-derivatives) in your browser, put them in a folder, and pass `--data that-folder`. Both the current UDiFF format (from July 2024) and the older CSV format are read.
 
-### Two real months
+### Sixteen real weeks
 
-NIFTY, 1 September to 29 October 2026, from NSE's bhavcopies. One lot (65 units), ₹20 per order brokerage, 0.25% slippage. Positions still open at the end are valued at NSE's settlement prices.
+NIFTY, 1 September to 21 December 2026 (75 trading days), from NSE's bhavcopies. One lot (65 units), ₹20 per order brokerage, 0.25% slippage. Positions still open at the end are valued at NSE's settlement prices.
 
 | Strategy | Gross P&L | Charges | Net P&L | Cycles won |
 |---|---:|---:|---:|---:|
-| Short straddle, held to expiry | -₹4,417 | ₹932 | -₹5,349 | 4 of 8 |
-| Short strangle 2% out, stop at 100% of credit | ₹3,153 | ₹773 (24.5% of gross) | ₹2,379 | 6 of 10 |
-| Iron condor 2% out, 1.5% wings | -₹4,791 | ₹926 | -₹5,717 | 7 of 8 |
+| Short straddle, held to expiry | -₹3,458 | ₹1,762 | -₹5,220 | 9 of 15 |
+| Short strangle 2% out, stop at 100% of credit | ₹8,538 | ₹1,423 (16.7% of gross) | ₹7,115 | 11 of 18 |
+| Iron condor 2% out, 1.5% wings | -₹21,743 | ₹1,809 | -₹23,551 | 12 of 15 |
 
-Two months is far too short to judge any strategy. The point is the cost picture:
-- **Charges took a quarter of the strangle's profit**, mostly brokerage and GST at one lot.
-- **The iron condor won seven cycles out of eight and still lost money**, because one bad week cost more than the seven good ones made.
+Sixteen weeks is still far too short to judge any strategy. The point is the cost picture:
+- **Charges took a sixth of the strangle's profit**, and ₹1,260 of the ₹1,423 was brokerage and GST, at one lot.
+- **The iron condor won twelve cycles out of fifteen and still lost ₹23,551**, because its three losing cycles cost more than the twelve good ones made.
+- **The straddle's charges made a small gross loss half as large again.**
+
+The earlier two-month version of this table (1 September to 29 October) is kept in the [changelog](CHANGELOG.md).
 
 ## What one trade costs
 
