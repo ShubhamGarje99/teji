@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Entry rules for every built-in strategy: `--expiry weekly|monthly`, `--max-days` alongside `--min-days`, and `--weekday`. In Python, `ExpiryCycle(expiry=..., max_days=..., weekdays=...)` and `ExpiryCycle.choose_expiry`. Defaults keep the old behaviour, and the README results are unchanged.
+- `DayView.is_monthly`: reads a month's monthly expiry from NSE's listing, so holiday-shifted monthlies (NIFTY, 23 November 2026) are recognised.
 - Charge schedules re-checked on 22 December 2026 against NSE's STT page (last updated 1 April 2026) and the Zerodha and Upstox charge pages. No rate has changed since 30 October, so the schedules are unchanged.
 - README results now cover 1 September to 21 December 2026 (75 trading days, 35 more NSE bhavcopies), up from 1 September to 29 October. Same strategies, settings and code; the 0.1.0 figures still reproduce on the shorter range. Those figures were:
 

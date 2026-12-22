@@ -15,7 +15,7 @@ from teji.engine import BacktestConfig, BacktestError, run_backtest
 from teji.market import Market
 from teji.metrics import summarize
 from teji.report import _LINE_ITEMS, backtest_report, inr
-from teji.strategies import STRATEGIES
+from teji.strategies import EXPIRY_TYPES, STRATEGIES, WEEKDAYS
 
 
 def default_cache() -> Path:
@@ -85,12 +85,27 @@ def _add_strategy_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--slippage", type=float, default=0.25, help="%% of premium (0.25)")
     parser.add_argument("--broker", choices=sorted(BROKERS), default="zerodha")
     parser.add_argument("--min-days", type=int, default=1, help="minimum days to expiry (1)")
+    parser.add_argument("--max-days", type=int, help="maximum days to expiry, e.g. 7")
+    parser.add_argument(
+        "--expiry", choices=EXPIRY_TYPES, default="any", help="which expiries to trade (any)"
+    )
+    parser.add_argument(
+        "--weekday", type=_weekdays, help="enter only on these days, e.g. mon or mon,thu"
+    )
     parser.add_argument("--stop-loss", type=float, help="%% of credit, e.g. 50")
     parser.add_argument("--target", type=float, help="%% of credit kept, e.g. 50")
     parser.add_argument("--otm", type=float, default=2.0, help="strangle/condor distance, %% (2)")
     parser.add_argument("--wing", type=float, default=2.0, help="condor wing width, %% (2)")
     parser.add_argument("--report", type=Path, help="write an HTML report here")
     parser.add_argument("--json", action="store_true", help="print the summary as JSON")
+
+
+def _weekdays(text: str) -> frozenset[int]:
+    names = [name.strip().lower()[:3] for name in text.split(",") if name.strip()]
+    unknown = [name for name in names if name not in WEEKDAYS]
+    if unknown or not names:
+        raise argparse.ArgumentTypeError(f"expected trading days like mon or mon,thu, got {text!r}")
+    return frozenset(WEEKDAYS.index(name) for name in names)
 
 
 def _date(text: str) -> date:
@@ -153,7 +168,13 @@ def _run_demo(args: argparse.Namespace) -> int:
 
 
 def _backtest(market: Market, args: argparse.Namespace, data_note: str) -> int:
-    options = {"lots": args.lots, "min_days": args.min_days}
+    options = {
+        "lots": args.lots,
+        "min_days": args.min_days,
+        "max_days": args.max_days,
+        "weekdays": args.weekday,
+        "expiry": args.expiry,
+    }
     if args.stop_loss is not None:
         options["stop_loss"] = args.stop_loss / 100
     if args.target is not None:

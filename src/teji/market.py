@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
@@ -114,6 +114,23 @@ class DayView:
             if (expiry - self.date).days >= days:
                 return expiry
         return None
+
+    def is_monthly(self, expiry: date) -> bool:
+        """Whether ``expiry`` is its month's monthly expiry, the last one of the month.
+
+        NSE lists monthly contracts months ahead, so when the chain lists any expiry
+        in a later month, the last listed expiry of a month is its monthly, even when
+        a holiday has moved it earlier (NIFTY's November 2026 monthly fell on Monday
+        23 November, a week before the month ended). A chain that lists nothing past
+        this month falls back to weekly spacing: an expiry with no week-later expiry
+        in the same month is the monthly.
+        """
+        month = (expiry.year, expiry.month)
+        if any(e > expiry and (e.year, e.month) == month for e in self.expiries):
+            return False
+        if any((e.year, e.month) > month for e in self.expiries):
+            return True
+        return (expiry + timedelta(days=7)).month != expiry.month
 
     def contract(self, expiry: date, strike: float, right: str) -> Contract:
         return Contract(self.symbol, expiry, float(strike), right)

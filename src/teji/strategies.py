@@ -1,7 +1,10 @@
 """Ready-made multi-leg option strategies that sell premium expiry after expiry.
 
 Each one opens a position on the nearest expiry at least ``min_days`` away
-whenever it is flat, and holds it to expiry. It can exit early at a day's close
+whenever it is flat, and holds it to expiry. Entry rules narrow that down: only
+on some weekdays, only weekly or only monthly expiries, and at most
+``max_days`` to expiry. A day that fails a rule is skipped, not moved, so a
+Monday-only strategy waits a week when Monday is a holiday. It can exit early at a day's close
 if the cost of buying the position back reaches a stop-loss or profit target,
 measured against the credit taken in. Checks happen once a day on closing
 prices, so a real intraday stop would usually fill earlier, and differently.
@@ -9,10 +12,16 @@ prices, so a real intraday stop would usually fill earlier, and differently.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 
 from teji.engine import Context
 from teji.market import Contract, DayView
+
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri")
+"""Trading weekdays by number, as :meth:`datetime.date.weekday` counts them."""
+
+EXPIRY_TYPES = ("any", "weekly", "monthly")
 
 
 class ExpiryCycle:
@@ -26,11 +35,30 @@ class ExpiryCycle:
         min_days: int = 1,
         stop_loss: float | None = None,
         profit_target: float | None = None,
+        max_days: int | None = None,
+        weekdays: Iterable[int] | None = None,
+        expiry: str = "any",
     ):
         if lots < 1:
             raise ValueError("lots must be at least 1")
+        if min_days < 0:
+            raise ValueError("min_days can't be negative")
+        if max_days is not None and max_days < min_days:
+            raise ValueError(f"max_days ({max_days}) is below min_days ({min_days})")
+        if expiry not in EXPIRY_TYPES:
+            raise ValueError(f"expiry must be one of {', '.join(EXPIRY_TYPES)}, not {expiry!r}")
+        if weekdays is not None:
+            weekdays = frozenset(weekdays)
+            if not weekdays or not weekdays <= set(range(len(WEEKDAYS))):
+                raise ValueError("weekdays must be trading days, 0 (Monday) to 4 (Friday)")
         self.lots = lots
         self.min_days = min_days
+        self.max_days = max_days
+        """Enter only if the chosen expiry is at most this many calendar days away."""
+        self.weekdays = weekdays
+        """Enter only on these weekdays (0 is Monday); ``None`` means any day."""
+        self.expiry = expiry
+        """Trade ``"any"`` expiry, only ``"weekly"`` ones, or only each month's ``"monthly"``."""
         self.stop_loss = stop_loss
         """Exit when the cost to close reaches credit x (1 + stop_loss); 1.0 means a 100% loss."""
         self.profit_target = profit_target
@@ -42,6 +70,15 @@ class ExpiryCycle:
 
     def describe(self) -> str:
         rules = [f"{self.lots} lot{'s' if self.lots > 1 else ''}"]
+        if self.expiry != "any":
+            rules.append(f"{self.expiry} expiries")
+        if self.max_days is not None:
+            rules.append(f"{self.min_days}-{self.max_days} days to expiry")
+        elif self.min_days != 1:
+            rules.append(f"at least {self.min_days} days to expiry")
+        if self.weekdays is not None:
+            days = "/".join(WEEKDAYS[d].title() for d in sorted(self.weekdays))
+            rules.append(f"enter {days}")
         if self.stop_loss is not None:
             rules.append(f"stop at {self.stop_loss:.0%} of credit")
         if self.profit_target is not None:
@@ -52,7 +89,9 @@ class ExpiryCycle:
         if ctx.positions:
             self._check_exits(ctx)
             return
-        expiry = ctx.view.expiry_at_least(self.min_days)
+        if self.weekdays is not None and ctx.date.weekday() not in self.weekdays:
+            return
+        expiry = self.choose_expiry(ctx.view)
         if expiry is None:
             return
         legs = self.legs(ctx.view, expiry)
@@ -66,6 +105,22 @@ class ExpiryCycle:
                 ctx.sell(contract, -lots * self.lots)
         value = ctx.position_value()
         self._credit = -value if value is not None else None
+
+    def choose_expiry(self, view: DayView) -> date | None:
+        """The nearest expiry of the wanted type at least ``min_days`` away.
+
+        ``None`` if there is none, or if it is more than ``max_days`` away.
+        """
+        for expiry in view.expiries:
+            days = (expiry - view.date).days
+            if days < self.min_days:
+                continue
+            if self.expiry != "any" and view.is_monthly(expiry) != (self.expiry == "monthly"):
+                continue
+            if self.max_days is not None and days > self.max_days:
+                return None
+            return expiry
+        return None
 
     def _check_exits(self, ctx: Context) -> None:
         if not self._credit or self._credit <= 0:

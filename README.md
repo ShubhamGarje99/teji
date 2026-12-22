@@ -73,6 +73,25 @@ Sixteen weeks is still far too short to judge any strategy. The point is the cos
 
 The earlier two-month version of this table (1 September to 29 October) is kept in the [changelog](CHANGELOG.md).
 
+### Entry rules
+
+By default a strategy opens on the nearest expiry at least one day away, whenever it is flat. Three rules narrow that down:
+
+| Flag | Enters only | Example |
+|---|---|---|
+| `--expiry weekly` or `--expiry monthly` | on that kind of expiry | `--expiry monthly` |
+| `--min-days N` and `--max-days N` | when the expiry is that many calendar days away | `--min-days 20 --max-days 35` |
+| `--weekday` | on those days of the week | `--weekday mon` or `--weekday mon,thu` |
+
+```bash
+teji run short-strangle --from 2026-09-01 --to 2026-12-21 --otm 2 --stop-loss 100 \
+    --expiry monthly --min-days 20 --max-days 35 --weekday mon,tue,wed
+```
+
+A monthly expiry is the last one listed in its month, read from NSE's own listing, so holiday-shifted monthlies count: NIFTY's November 2026 monthly fell on Monday 23 November. A day that fails a rule is skipped rather than moved, so a Monday-only strategy waits a week when Monday is a holiday.
+
+On the period above, that monthly strangle stopped out in all three cycles it finished and lost ₹69,235. NIFTY fell from 24,056 to 22,232 between September and early October, then rallied 7% between 19 October and 5 November, and a 2% strangle a month out was run over each time. The weekly 2% strangle in the table above, held for days rather than weeks, made ₹7,115 net over the same period.
+
 ## What one trade costs
 
 ```text
@@ -121,7 +140,7 @@ result = run_backtest(Market(frame, "NIFTY"), MondayStraddle(), BacktestConfig(s
 print(summarize(result))
 ```
 
-The built-in strategies (`ShortStraddle`, `ShortStrangle`, `IronCondor`) subclass `ExpiryCycle`, which handles entry, stop-loss and profit target. A new one only has to say which legs to open.
+The built-in strategies (`ShortStraddle`, `ShortStrangle`, `IronCondor`) subclass `ExpiryCycle`, which handles entry (including the [entry rules](#entry-rules)), stop-loss and profit target. A new one only has to say which legs to open.
 
 ## How costs are computed
 
