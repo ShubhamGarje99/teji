@@ -13,10 +13,10 @@ Every rate is stored with the date it took effect, and :func:`rates_on` picks
 the schedule in force on the trade date. Dates before the first schedule raise
 :class:`UnsupportedDate` instead of silently using the wrong rates.
 
-Sources, checked 30 October 2026:
+Sources, checked 30 October 2026 and again on 22 December 2026 (no changes):
 
 * NSE, "Securities Transaction Tax" (equity derivatives), table of rates
-  w.e.f. 1 April 2026 and up to 31 March 2026.
+  w.e.f. 1 April 2026 and up to 31 March 2026 (page last updated 1 April 2026).
 * Upstox and Zerodha published charge schedules, for NSE transaction charges
   "from 1st October 2024 to 28 February 2026" and "from 1st March 2026", IPFT,
   the SEBI turnover fee, stamp duty and GST.
@@ -138,7 +138,7 @@ class Broker:
         return min(self.future_cap, self.future_rate * value)
 
 
-#: Discount-broker fee schedules as published on 30 October 2026.
+#: Discount-broker fee schedules as published on 30 October 2026 (unchanged on 22 December 2026).
 BROKERS: dict[str, Broker] = {
     "zerodha": Broker("zerodha", option_per_order=20.0, future_rate=0.0003, future_cap=20.0),
     "upstox": Broker("upstox", option_per_order=20.0, future_rate=0.0005, future_cap=20.0),

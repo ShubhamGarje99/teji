@@ -136,7 +136,7 @@ The built-in strategies (`ShortStraddle`, `ShortStrangle`, `IronCondor`) subclas
 | Stamp duty | 0.003% of premium | 0.002% | buy side |
 | GST | 18% of brokerage, exchange charges, IPFT and SEBI fee | same | both sides |
 
-Sources: NSE's [STT page](https://www.nseindia.com/static/products-services/equity-derivatives-securities-transaction-tax) (Finance Act 2026 table), and the published charge schedules of [Zerodha](https://zerodha.com/charges/) and [Upstox](https://upstox.com/brokerage-charges/), checked 30 October 2026. Brokerage is a broker preset: ₹20 per order for options, and 0.03% capped at ₹20 for futures (Zerodha). Dates before 1 October 2024 are refused rather than costed at the wrong rates.
+Sources: NSE's [STT page](https://www.nseindia.com/static/products-services/equity-derivatives-securities-transaction-tax) (Finance Act 2026 table, last updated 1 April 2026), and the published charge schedules of [Zerodha](https://zerodha.com/charges/) and [Upstox](https://upstox.com/brokerage-charges/), checked 30 October 2026 and again on 22 December 2026, with no changes. Brokerage is a broker preset: ₹20 per order for options, and 0.03% capped at ₹20 for futures (Zerodha). Dates before 1 October 2024 are refused rather than costed at the wrong rates.
 
 ## How the backtest works
 

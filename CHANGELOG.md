@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Charge schedules re-checked on 22 December 2026 against NSE's STT page (last updated 1 April 2026) and the Zerodha and Upstox charge pages. No rate has changed since 30 October, so the schedules are unchanged.
 - README results now cover 1 September to 21 December 2026 (75 trading days, 35 more NSE bhavcopies), up from 1 September to 29 October. Same strategies, settings and code; the 0.1.0 figures still reproduce on the shorter range. Those figures were:
 
   | Strategy | Gross P&L | Charges | Net P&L | Cycles won |
